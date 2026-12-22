@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact: Bibliotheca Occidentalis</title>
+<meta name="description" content="Bibliotheca Occidentalis is an independent press devoted to the foundational works of Western civilization.">
+<meta name="theme-color" content="#F3ECDD">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.className += " js";</script>
+<script src="js/shop-config.js"></script>
+<script src="js/shop.js" defer></script>
+<script src="js/site.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Bibliotheca Occidentalis</a>
+    <p class="descriptor">An independent press</p>
+  </div>
+  <div class="rule-double"></div>
+  <nav class="wrap" aria-label="Main"><ul><li><a href="catalogue.html">Catalogue</a></li><li><a href="subjects.html">Subjects</a></li><li><a href="collections.html">Collections</a></li><li><a href="bundles.html">Bundles</a></li><li><a href="editions.html">Our Editions</a></li><li><a href="about.html">About</a></li><li><a href="contact.html" aria-current="page">Contact</a></li></ul></nav>
+  <div class="rule-thin"></div>
+</header>
+<main id="main">
+
+<header class="stage "><div class="backdrop" style="--veil:0.78;" data-interval="9500" aria-hidden="true"><div class="slide is-active" style="--pos:50% 55%;--dx:1.6%;--dy:-1.2%;background-image:url(images/backdrops/library.jpg);" data-credit="&lt;i&gt;Interior of a Library&lt;/i&gt;, 1830s. Public domain. Cooper Hewitt, Smithsonian Design Museum."></div><div class="slide" style="--pos:50% 45%;--dx:-1.6%;--dy:1.2%;" data-src="images/backdrops/dante.jpg" data-credit="&lt;i&gt;Dante and the Divine Comedy&lt;/i&gt;, Domenico di Michelino, 1465. Public domain."></div></div><p class="plate-credit"><i>Interior of a Library</i>, 1830s. Public domain. Cooper Hewitt, Smithsonian Design Museum.</p><div class="wrap pagehead">
+  <h1>Write to the house</h1>
+  <p class="lede">For readers, libraries, and printers. Write below and your mail program will open with the note ready to send, or write directly to <a href="mailto:edgarfrcar@gmail.com">edgarfrcar@gmail.com</a>.</p>
+</div></header>
+<div class="wrap contact">
+  <form id="note" novalidate>
+    <label><span class="sc">Name</span><input name="name" autocomplete="name" required></label>
+    <label><span class="sc">Your email</span><input name="email" type="email" autocomplete="email" required></label>
+    <label><span class="sc">Subject</span><input name="subject" value="A note for Bibliotheca Occidentalis"></label>
+    <label><span class="sc">Message</span><textarea name="message" rows="7" required></textarea></label>
+    <button type="submit">Write to the house</button>
+    <p id="status" role="status" class="status-line"></p>
+  </form>
+  <aside>
+    <p class="sc">Correspondence</p>
+    <p>Bibliotheca Occidentalis<br>Readers’ desk</p>
+    <p><a class="mail" href="mailto:edgarfrcar@gmail.com">edgarfrcar@gmail.com</a></p>
+  </aside>
+</div>
+<script>
+document.getElementById('note').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, s = document.getElementById('status');
+  if (!f.checkValidity()) { f.reportValidity(); return; }
+  var body = f.message.value + '\n\n' + f.name.value + '\n' + f.email.value;
+  window.location.href = 'mailto:edgarfrcar@gmail.com?subject=' + encodeURIComponent(f.subject.value || 'A note for Bibliotheca Occidentalis') + '&body=' + encodeURIComponent(body);
+  s.textContent = 'Your mail program should now open with the note ready to send. If nothing opens, write to edgarfrcar@gmail.com.';
+});
+</script>
+
+</main>
+<footer class="colophon">
+  <div class="wrap colophon-grid">
+    <div>
+      <p class="wordmark small">Bibliotheca Occidentalis</p>
+      <p>An independent press for the foundational works of Western civilization. This is a foundation site: no orders are taken here yet.</p>
+      <p><a href="mailto:edgarfrcar@gmail.com">edgarfrcar@gmail.com</a></p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="catalogue.html">Catalogue</a></li><li><a href="subjects.html">Subjects</a></li><li><a href="collections.html">Collections</a></li><li><a href="bundles.html">Bundles</a></li><li><a href="editions.html">Our Editions</a></li><li><a href="about.html">About</a></li><li><a href="contact.html" aria-current="page">Contact</a></li></ul></nav>
+    <div>
+      <p class="sc">Image credits</p>
+      <ul class="credits">
+        <li><i>Interior of a Library</i>, 1830s: Cooper Hewitt, Smithsonian Design Museum. Public domain.</li>
+        <li><i>The Republic</i>: Codex Parisinus graecus 1807. Public domain.</li><li><i>Confessions</i>: Philippe de Champaigne, about 1645–1650. Public domain.</li><li><i>Summa Theologiae</i>: Carlo Crivelli, 1476. Public domain.</li><li><i>The Elements</i>: Raphael, The School of Athens, 1509–1511. Public domain.</li><li><i>Principia</i>: First edition, 1687, with Newton’s corrections. Public domain.</li><li><i>The Divine Comedy</i>: Domenico di Michelino, 1465. Public domain.</li><li><i>History of the Peloponnesian War</i>: Roman copy of a fourth-century BC portrait. Public domain.</li><li><i>Politics</i>: Roman copy after Lysippos. Public domain.</li>
+      </ul>
+      <p class="fine">Cover designs on this site are drawings of the house style, not photographs of printed volumes.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
