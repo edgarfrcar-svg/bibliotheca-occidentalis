@@ -1144,3 +1144,11 @@ header.stage { border-bottom: 1px solid var(--rule); }
   object-position: center top;
   background: #1a1714;
 }
+
+/* Photographed covers should not wear a drawn spine. */
+.a-vol:has(img.amazon-cover)::before,
+.a-vol:has(img.amazon-cover)::after { display: none; }
+.a-vol:has(img.amazon-cover) { filter: drop-shadow(-8px 10px 12px rgba(0,0,0,.45)); }
+.t-frame::before { opacity: .18; }
+.t-card-image { filter: saturate(1.05) contrast(1.04); }
+.nav ul .a-book { display: none; }
