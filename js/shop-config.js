@@ -392,9 +392,7 @@ window.SHOP = {
     "persian-letters": { status: "for-sale", formats: [ { label: "Find edition", price: 14, payLink: "https://www.amazon.com/s?k=Montesquieu+Persian+Letters&tag=YOURTAG-20" } ], note: "Search the recommended edition on Amazon" },
     "phedre": { status: "for-sale", formats: [ { label: "Find edition", price: 14, payLink: "https://www.amazon.com/s?k=Racine+Phedre&tag=YOURTAG-20" } ], note: "Search the recommended edition on Amazon" },
     "simplicissimus": { status: "for-sale", formats: [ { label: "Find edition", price: 14, payLink: "https://www.amazon.com/s?k=Simplicissimus+Grimmelshausen&tag=YOURTAG-20" } ], note: "Search the recommended edition on Amazon" },
-    "sorrows-of-young-werther": { status: "for-sale", formats: [ { label: "Find edition", price: 14, payLink: "https://www.amazon.com/s?k=Goethe+Sorrows+of+Young+Werther&tag=YOURTAG-20" } ], note: "Search the recommended edition on Amazon" }
-  },
-
+    "sorrows-of-young-werther": { status: "for-sale", formats: [ { label: "Find edition", price: 14, payLink: "https://www.amazon.com/s?k=Goethe+Sorrows+of+Young+Werther&tag=YOURTAG-20" } ], note: "Search the recommended edition on Amazon" },
     "symposium": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=Symposium+Plato&tag=YOURTAG-20" } ], note: "Alexander Nehamas & Paul Woodruff" },
     "poetics": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=Poetics+Aristotle&tag=YOURTAG-20" } ], note: "Malcolm Heath" },
     "enchiridion": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=Enchiridion+Epictetus&tag=YOURTAG-20" } ], note: "Nicholas P. White" },
@@ -409,6 +407,8 @@ window.SHOP = {
     "confessions-rousseau": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=Confessions+Rousseau&tag=YOURTAG-20" } ], note: "J. M. Cohen" },
     "spirit-of-the-laws": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=The+Spirit+of+the+Laws+Montesquieu&tag=YOURTAG-20" } ], note: "Anne M. Cohler" },
     "ecclesiastical-history": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=Ecclesiastical+History+Caesarea&tag=YOURTAG-20" } ], note: "G. A. Williamson" },
-    "consolation-of-philosophy": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=The+Consolation+of+Philosophy+Boethius&tag=YOURTAG-20" } ], note: "Victor Watts" },
+    "consolation-of-philosophy": { status: "for-sale", formats: [ { label: "Find edition", price: 15, payLink: "https://www.amazon.com/s?k=The+Consolation+of+Philosophy+Boethius&tag=YOURTAG-20" } ], note: "Victor Watts" }
+  },
+
   bundles: {}
 };
