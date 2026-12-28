@@ -496,7 +496,16 @@ header.stage { border-bottom: 1px solid var(--rule); }
 /* =====================================================================
    Alcoves: one small themed room for each tradition
    ===================================================================== */
-.alcove { background: var(--a-bg); color: var(--a-ink); font-family: var(--a-text), var(--text); font-size: clamp(1.2rem, 1.1rem + .4vw, 1.36rem); line-height: 1.65; }
+.alcove { background: var(--a-bg); color: var(--a-ink); font-family: var(--a-text), var(--text); font-size: clamp(1.2rem, 1.1rem + .4vw, 1.36rem); line-height: 1.65;
+  --lib-wall-top: #efe4cf; --lib-wall-bottom: #c9b89a; --lib-wall-edge: #8d7b5e;
+  --lib-pilaster: #efe6d4; --lib-pilaster-shadow: #a89474;
+  --lib-case: #2c211b; --lib-case-deep: #16110e; --lib-case-frame: #1e1612;
+  --lib-trim: #c6a15a; --lib-trim-light: #f0d9a0;
+  --lib-title: #f6edd8; --lib-title-bg: #241910;
+  --lib-crest: #c6a15a; --lib-crest-light: #f3e2b0; --lib-crest-ink: #2a2118;
+  --lib-floor-a: #d7c7a6; --lib-floor-b: #8d7048;
+  --a-ledge: #8a7044; --shelf-ink: #fff6e4;
+}
 .alcove a { text-decoration-color: var(--a-gold); }
 .alcove a:hover { color: var(--a-gold); }
 .alcove ::selection { background: var(--a-hero); color: var(--a-hero-ink); }
@@ -1152,3 +1161,64 @@ header.stage { border-bottom: 1px solid var(--rule); }
 .t-frame::before { opacity: .18; }
 .t-card-image { filter: saturate(1.05) contrast(1.04); }
 .nav ul .a-book { display: none; }
+
+/* Subject rooms had no case color, so cream titles sat on the pale niche. */
+.shelves, .a-spot, .a-cap {
+  background-color: var(--lib-case);
+}
+.a-cap {
+  background: linear-gradient(180deg, var(--lib-case) 0%, var(--lib-case-deep) 100%);
+  color: var(--shelf-ink);
+  position: relative;
+  z-index: 3;
+}
+.a-t, .a-t a, .a-cap {
+  color: var(--shelf-ink);
+}
+.a-t a {
+  text-shadow: 0 1px 0 rgba(0,0,0,.65), 0 0 16px rgba(0,0,0,.4);
+}
+.a-t a:hover, .a-t a:focus-visible { color: #fff; }
+.a-by { color: #f1d99a; text-shadow: 0 0 10px rgba(241,217,154,.45); }
+.a-status { color: #e7dcc8; }
+.a-status.in { color: #ffe7a0; text-shadow: 0 0 8px rgba(255,231,160,.4); }
+.a-cap::before { color: var(--lib-trim-light); text-shadow: 0 0 8px rgba(240,217,160,.35); }
+
+/* Light scattering in the niche, a soft cone from the arch. */
+.niche {
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 18%, rgba(255,236,196,.28), transparent 62%),
+    linear-gradient(90deg, var(--lib-pilaster-shadow) 0 .35rem, var(--lib-pilaster) .35rem 1rem, transparent 1rem calc(100% - 1rem), var(--lib-pilaster) calc(100% - 1rem) calc(100% - .35rem), var(--lib-pilaster-shadow) calc(100% - .35rem) 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.28), transparent 54%),
+    linear-gradient(180deg, var(--a-niche), var(--lib-case-deep));
+}
+
+/* Fresnel rim and a little emissive bloom on the standing cover.
+   The reflection is only the lip of the shelf; the caption covers the rest. */
+.a-vol img.cover, .a-vol img.amazon-cover {
+  -webkit-box-reflect: below 1px linear-gradient(rgba(255,248,230,.42), transparent 1.15rem);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.5),
+    inset 0 0 22px rgba(255,228,180,.16),
+    0 0 16px rgba(241,217,154,.28),
+    0 10px 18px rgba(0,0,0,.35);
+}
+.a-book.is-in:hover .a-vol img.cover,
+.a-book.is-in:hover .a-vol img.amazon-cover {
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.7),
+    inset 0 0 26px rgba(255,236,200,.28),
+    0 0 22px rgba(241,217,154,.5),
+    0 14px 22px rgba(0,0,0,.4);
+}
+.niche-title {
+  text-shadow: 0 0 14px rgba(241,217,154,.4), 0 1px 0 rgba(0,0,0,.45);
+}
+.a-ornament {
+  box-shadow:
+    0 0 0 .35rem var(--lib-case-deep),
+    0 0 0 .48rem var(--lib-trim),
+    inset 0 0 0 2px rgba(255,255,255,.28),
+    0 0 22px rgba(232,196,122,.55),
+    0 8px 18px rgba(0,0,0,.38);
+}
