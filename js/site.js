@@ -62,3 +62,13 @@
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
   els.forEach(function (el) { io.observe(el); });
 })();
+
+/* The standing volumes are drawn by book-forge.js. The photograph stays if WebGL is missing. */
+(function () {
+  if (!document.querySelector(".a-vol img, .book-cover img.cover, .row-cover img.cover")) return;
+  var tag = document.querySelector('script[src*="site.js"]');
+  if (!tag) return;
+  var s = document.createElement("script");
+  s.src = tag.src.replace("site.js", "book-forge.js");
+  document.body.appendChild(s);
+})();

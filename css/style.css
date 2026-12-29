@@ -1162,6 +1162,27 @@ header.stage { border-bottom: 1px solid var(--rule); }
 .t-card-image { filter: saturate(1.05) contrast(1.04); }
 .nav ul .a-book { display: none; }
 
+/* The photograph stays in the markup. Once the volume is forged, the canvas is the book. */
+.a-vol.is-forged img.cover,
+.book-cover.is-forged > img.cover,
+.row-cover.is-forged > img.cover {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.a-vol canvas.book-stage,
+.book-cover canvas.book-stage,
+.row-cover canvas.book-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+}
+.book-cover.is-forged { position: sticky; }
+
 /* Subject rooms had no case color, so cream titles sat on the pale niche. */
 .shelves, .a-spot, .a-cap {
   background-color: var(--lib-case);
