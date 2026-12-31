@@ -225,12 +225,14 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
       1
     ]);
   }
-  function modelMatrix(yaw, pitch) {
+  function modelMatrix(yaw, pitch, lift) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw);
     var cx = Math.cos(pitch), sx = Math.sin(pitch);
     var Ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]);
     var Rx = new Float32Array([1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1]);
-    return mul(Rx, Ry);
+    var m = mul(Rx, Ry);
+    m[13] = lift || 0;
+    return m;
   }
 
   var VS = "#version 300 es\n" +
@@ -283,10 +285,10 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     "  float sy = texture(uPoisson, p.xz * scale).r;\n" +
     "  float sz = texture(uPoisson, p.xy * scale).r;\n" +
     "  float g = sx * w.x + sy * w.y + sz * w.z;\n" +
-    "  vec3 paper = vec3(0.93, 0.88, 0.76);\n" +
-    "  paper *= mix(0.72, 1.0, g);\n" +
-    "  float sheet = abs(fract(p.z * 150.0) - 0.5);\n" +
-    "  paper *= mix(0.78, 1.0, smoothstep(0.0, 0.12, sheet));\n" +
+    "  vec3 paper = vec3(0.95, 0.91, 0.82);\n" +
+    "  paper *= mix(0.9, 1.0, g);\n" +
+    "  float sheet = abs(fract(p.z * 86.0) - 0.5);\n" +
+    "  paper *= mix(0.88, 1.0, smoothstep(0.0, 0.2, sheet));\n" +
     "  return paper;\n" +
     "}\n" +
     "float coverHeight(vec2 uv){\n" +
@@ -301,7 +303,7 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     "  vec3 viewTS = normalize(vec3(dot(viewObj, t), dot(viewObj, b), dot(viewObj, vec3(0.0, 0.0, 1.0))));\n" +
     "  const int STEPS = 14;\n" +
     "  float layer = 1.0 / float(STEPS);\n" +
-    "  vec2 delta = viewTS.xy / max(viewTS.z, 0.25) * 0.035;\n" +
+    "  vec2 delta = viewTS.xy / max(viewTS.z, 0.35) * 0.007;\n" +
     "  float h = 1.0;\n" +
     "  vec2 p = uv;\n" +
     "  for (int i = 0; i < STEPS; i++){\n" +
@@ -327,32 +329,42 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     "  float edge = clamp(1.0 - front - back - spine, 0.0, 1.0);\n" +
     "  vec2 uv = vec2(vPos.x / 1.40 + 0.5, vPos.y / 2.08 + 0.5);\n" +
     "  uv = clamp(uv, 0.001, 0.999);\n" +
-    "  vec2 uvp = front > 0.04 ? parallax(uv, normalize(vViewObj)) : uv;\n" +
+    "  vec2 uvp = uv;\n" +
+    "  if (front > 0.65) {\n" +
+    "    vec2 shifted = parallax(uv, normalize(vViewObj));\n" +
+    "    float edgeMask = smoothstep(0.08, 0.62, length(uv - 0.5));\n" +
+    "    uvp = mix(uv, shifted, edgeMask * 0.22);\n" +
+    "  }\n" +
     "  vec3 printed = texture(uCover, uvp).rgb;\n" +
-    "  float fleck = texture(uPoisson, vPos.xy * 6.0 + vPos.yz * 3.0).r;\n" +
-    "  vec3 pages = triplanar(vPos, on, 7.5);\n" +
-    "  vec3 cloth = uCloth * mix(0.55, 1.05, fleck);\n" +
-    "  cloth += vec3(0.85, 0.68, 0.32) * smoothstep(0.82, 0.98, fleck) * spine;\n" +
+    "  float grain = texture(uPoisson, vPos.xy * 5.0 + vPos.yz).r;\n" +
+    "  vec3 pages = triplanar(vPos, on, 6.0);\n" +
+    "  float weave = texture(uPoisson, vPos.yz * 11.0).r;\n" +
+    "  vec3 cloth = uCloth * (0.78 + 0.22 * weave);\n" +
     "  float wsum = max(front + back + spine + edge, 1e-3);\n" +
     "  vec3 albedo = (printed * front + cloth * back + cloth * spine + pages * edge) / wsum;\n" +
-    "  float t = fract(uTime * 0.04);\n" +
-    "  vec2 flow = texture(uFlow, vPos.xy * 0.35 + 0.5).rg * 2.0 - 1.0;\n" +
-    "  vec2 flowB = texture(uFlow, vPos.xy * 0.35 + 0.5 + flow * 0.15).rg * 2.0 - 1.0;\n" +
-    "  float phase = abs(t * 2.0 - 1.0);\n" +
-    "  vec2 slide = mix(flow * t, flowB * fract(t + 0.5), phase);\n" +
-    "  vec3 lamp = blackbody(2650.0);\n" +
-    "  vec3 sky = blackbody(5400.0);\n" +
-    "  vec3 ember = blackbody(1850.0);\n" +
-    "  vec3 L = normalize(vec3(-0.25, 0.82, 0.52));\n" +
-    "  vec3 H = normalize(L + v + vec3(slide, 0.0) * 0.45);\n" +
-    "  float ndl = clamp(dot(n, L), 0.0, 1.0);\n" +
-    "  float wrap = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);\n" +
-    "  float spec = pow(clamp(dot(n, H), 0.0, 1.0), mix(36.0, 70.0, front));\n" +
-    "  float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.2);\n" +
-    "  vec3 color = albedo * (lamp * (0.18 + 0.85 * ndl) + sky * (0.10 + 0.22 * wrap));\n" +
-    "  color += lamp * spec * mix(0.08, 0.28, max(front, spine));\n" +
-    "  color += ember * fres * 0.38;\n" +
-    "  color += vec3(1.0, 0.86, 0.55) * fres * fleck * spine * 0.25;\n" +
+    "  vec2 flow = texture(uFlow, vPos.xy * 0.3 + 0.5).rg * 2.0 - 1.0;\n" +
+    "  vec3 key = blackbody(5300.0);\n" +
+    "  vec3 fill = blackbody(6800.0);\n" +
+    "  vec3 rimCol = blackbody(4300.0);\n" +
+    "  vec3 Lk = normalize(vec3(-0.55, 0.86, 0.72));\n" +
+    "  vec3 Lf = normalize(vec3(0.82, 0.12, 0.46));\n" +
+    "  vec3 Lr = normalize(vec3(0.15, 0.35, -0.9));\n" +
+    "  float wrapK = clamp(dot(n, Lk) * 0.62 + 0.38, 0.0, 1.0);\n" +
+    "  float wrapF = clamp(dot(n, Lf) * 0.45 + 0.55, 0.0, 1.0);\n" +
+    "  float rim = clamp(dot(n, Lr), 0.0, 1.0);\n" +
+    "  float hinge = smoothstep(0.16, 0.0, abs(vPos.x + 0.58)) * smoothstep(-0.02, 0.1, vPos.z);\n" +
+    "  float crease = smoothstep(0.06, 0.0, abs(abs(vPos.z) - 0.1)) * edge;\n" +
+    "  float foot = smoothstep(-0.72, -1.04, vPos.y);\n" +
+    "  float ao = clamp(1.0 - hinge * 0.38 - crease * 0.28 - foot * 0.16, 0.62, 1.0);\n" +
+    "  vec3 H = normalize(Lk + v + vec3(flow, 0.0) * 0.08);\n" +
+    "  float spec = pow(clamp(dot(n, H), 0.0, 1.0), mix(48.0, 90.0, front));\n" +
+    "  float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);\n" +
+    "  vec3 studio = key * wrapK + fill * wrapF * 0.42;\n" +
+    "  vec3 color = albedo * studio * ao;\n" +
+    "  color = mix(color, printed * (0.94 + 0.08 * wrapK) * ao, front * 0.72);\n" +
+    "  color += key * spec * mix(0.03, 0.07, max(front, spine));\n" +
+    "  color += rimCol * rim * fres * 0.12;\n" +
+    "  color += vec3(0.04) * grain * edge;\n" +
     "  outColor = vec4(color, 1.0);\n" +
     "}\n";
 
@@ -464,7 +476,7 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
   }
   tex2d(2, flow, FW, FH, gl.LINEAR);
 
-  var eye = [0.42, 0.55, 3.35];
+  var eye = [-1.05, 0.62, 4.2];
   var view = lookAt(eye, [0, 0, 0], [0, 1, 0]);
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var books = [];
@@ -486,9 +498,9 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
   }
 
   function sizeFor(img) {
-    if (img.closest(".row-cover")) return [200, 300];
-    if (img.closest(".book-cover")) return [420, 630];
-    return [360, 540];
+    if (img.closest(".row-cover")) return [240, 360];
+    if (img.closest(".book-cover")) return [480, 720];
+    return [320, 480];
   }
 
   function forge(img) {
@@ -504,11 +516,14 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     img.insertAdjacentElement("afterend", show);
     var host = img.closest(".a-vol, .book-cover, .row-cover");
     if (host) host.classList.add("is-forged");
+    var product = !img.closest(".a-vol");
     var book = {
       img: img,
       show: show,
-      yaw: img.closest(".row-cover") ? -0.42 : -0.58,
-      pitch: img.closest(".row-cover") ? 0.12 : 0.16,
+      product: product,
+      yaw: product ? 0.5 : 0.42,
+      pitch: product ? 0.2 : 0.13,
+      lift: product ? -0.04 : 0.16,
       targetYaw: 0,
       targetPitch: 0,
       cloth: clothOf(img),
@@ -537,8 +552,8 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
         var r = el.getBoundingClientRect();
         var px = (ev.clientX - r.left) / r.width - 0.5;
         var py = (ev.clientY - r.top) / r.height - 0.5;
-        book.targetYaw = book.yaw + px * 0.55;
-        book.targetPitch = book.pitch - py * 0.28;
+        book.targetYaw = book.yaw + px * 0.22;
+        book.targetPitch = book.pitch - py * 0.1;
         book.hover = true;
         book.dirty = true;
         kick();
@@ -563,8 +578,8 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     var aspect = w / h;
-    var proj = perspective(38 * Math.PI / 180, aspect, 0.1, 20);
-    var model = modelMatrix(book.targetYaw, book.targetPitch);
+    var proj = perspective(36 * Math.PI / 180, aspect, 0.1, 24);
+    var model = modelMatrix(book.targetYaw, book.targetPitch, book.lift);
     var mvp = mul(proj, mul(view, model));
     gl.uniformMatrix4fv(uMvp, false, mvp);
     gl.uniformMatrix4fv(uModel, false, model);
@@ -575,13 +590,20 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
     ];
     gl.uniform3fv(uCam, cam);
     gl.uniform3fv(uEye, eye);
-    gl.uniform1f(uTime, reduce ? 0.2 : time * 0.001);
+    gl.uniform1f(uTime, 0.35);
     gl.uniform3fv(uCloth, book.cloth);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, book.tex);
     gl.drawElements(gl.TRIANGLES, mesh.idx.length, gl.UNSIGNED_INT, 0);
     var ctx = book.show.getContext("2d");
     ctx.clearRect(0, 0, w, h);
+    if (!book.product) {
+      var shade = ctx.createRadialGradient(w * 0.5, h * 0.93, w * 0.04, w * 0.5, h * 0.93, w * 0.34);
+      shade.addColorStop(0, "rgba(12, 8, 6, 0.38)");
+      shade.addColorStop(1, "rgba(12, 8, 6, 0)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, h * 0.82, w, h * 0.18);
+    }
     ctx.drawImage(canvas, 0, 0);
     book.dirty = false;
     book.last = time;
@@ -590,20 +612,17 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
   function frame(time) {
     running = false;
     var again = false;
-    var live = 0;
-    for (var n = 0; n < books.length; n++) if (books[n].visible) live++;
     for (var i = 0; i < books.length; i++) {
       var b = books[i];
       if (!b.visible) continue;
       var yaw = b._yaw == null ? b.targetYaw : b._yaw;
       var pitch = b._pitch == null ? b.targetPitch : b._pitch;
-      yaw += (b.targetYaw - yaw) * 0.2;
-      pitch += (b.targetPitch - pitch) * 0.2;
+      yaw += (b.targetYaw - yaw) * 0.14;
+      pitch += (b.targetPitch - pitch) * 0.14;
       var moving = b._yaw == null || Math.abs(yaw - b._yaw) > 0.0015 || Math.abs(pitch - b._pitch) > 0.0015;
       b._yaw = yaw;
       b._pitch = pitch;
-      var animate = live <= 10 && !reduce && !document.hidden;
-      if (b.dirty || moving || b.hover || animate) {
+      if (b.dirty || moving || b.hover) {
         var keepY = b.targetYaw, keepP = b.targetPitch;
         b.targetYaw = yaw;
         b.targetPitch = pitch;
@@ -611,7 +630,7 @@ var TRI = new Int32Array([-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,8,3,
         b.targetYaw = keepY;
         b.targetPitch = keepP;
       }
-      if (b.hover || moving || animate) again = true;
+      if (b.hover || moving) again = true;
     }
     if (again) kick();
   }

@@ -1183,6 +1183,50 @@ header.stage { border-bottom: 1px solid var(--rule); }
 }
 .book-cover.is-forged { position: sticky; }
 
+/* Product shots: the cover floats, the shadow stays on the ground. */
+.row-cover.is-forged,
+.book-cover.is-forged { isolation: isolate; }
+.row-cover.is-forged::before { display: none; }
+.row-cover.is-forged::after,
+.book-cover.is-forged::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 16%;
+  right: 16%;
+  bottom: 4%;
+  height: 9%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(32, 24, 16, .32), rgba(32, 24, 16, 0) 70%);
+}
+.row-cover.is-forged .book-stage,
+.book-cover.is-forged .book-stage {
+  position: relative;
+  z-index: 1;
+  animation: product-float 8s ease-in-out infinite;
+}
+.catalogue .bookstore-grid > .row:hover .row-cover.is-forged .cover,
+.catalogue .bookstore-grid > .row:focus-within .row-cover.is-forged .cover {
+  transform: none;
+  box-shadow: none;
+}
+.a-vol.is-forged { filter: drop-shadow(0 10px 8px rgba(0, 0, 0, .28)); }
+.book { gap: clamp(2.4rem, 8vw, 7rem); padding-block: clamp(2rem, 5vw, 3.4rem) clamp(3.5rem, 8vw, 6rem); }
+.book-cover { max-width: 26rem; }
+.book-text h1 { letter-spacing: -0.015em; }
+.book-text .by { letter-spacing: .16em; }
+@keyframes product-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-cover.is-forged .book-stage,
+  .book-cover.is-forged .book-stage { animation: none; }
+}
+@media (max-width: 52rem) {
+  .book-cover.is-forged { position: static; max-width: 18rem; }
+}
+
 /* Subject rooms had no case color, so cream titles sat on the pale niche. */
 .shelves, .a-spot, .a-cap {
   background-color: var(--lib-case);
